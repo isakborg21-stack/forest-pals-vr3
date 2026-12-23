@@ -1,0 +1,93 @@
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forest Pals VR</title>
+<style>
+ html, body { margin: 0; height: 100%;background: #000; overflow: hidden}
+ canvas { display: block; width: 100 vw, height:100vh}
+#ui { position: fixed; inset: 0; font: 14px system-ui, sans-serif; color: white; pointer-events: none}
+#ui>.top { display: flex; gap: 8px; padding: 12px}
+button, select { pointer-events: auto}
+</style>
+</head>
+<body>
+<canvas id
+="c"></canvas>
+<div id="ui">
+<div class="top">
+ <button id="enterVR">Enter VR</button>
+ <button id="reset">Respawn</button>
+  <select id="color">
+<option value="#ffffff">White</option><option value="#ff4d4d">Red</option>
+ <option value="#4dd2ff">Blue</option>
+ <option value
+="#4dff7a">Green</option>
+</select>
+</div>
+</div>
+<script>
+(()=>{
+ const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl', {alpha:false});
+const enterBtn = document.getElementById('enterVR');
+const resetBtn = document.getElementById('reset');
+const colorSel = document.getElementById('color');
+const scene={xr:null};
+const player={pos:, vel:}; const GRAVITY=-9.8;
+let last=0, keys={}, groundY=-0.2;
+ function resize(){
+ canvas.width=innerWidth;
+ canvas.height=innerHeight;
+}
+resize();
+ addEventListener('resize', resize);
+ addEventListener('keydown', e => keys=true);
+ addEventListener('keyup', e => keys=false);
+ resetBtn.onclick=()=>{player.pos=; player.vel=;};
+ colorSel.onchange=e=>{player.color=e.target.value}; function update(dt){
+ const speed=(keys?6:3);
+ let ax=0, az=0;
+ if(keys) az-=1;
+ if(keys) az+=1;
+ if(keys) ax-=1;
+ if(keys) ax+=1;
+ const len=Math.hypot(ax,az)||1;
+ ax/=len; 
+az/=len;
+ player.vel+=ax*speed*dt;
+ player.vel+=az*speed*dt; player.vel+=GRAVITY*dt;
+ player.pos+=player.vel*dt;
+ player.pos+=player.vel*dt;
+ player.pos+=player.vel*dt; if(player.pos<ground Y){
+ player.pos=groundY;
+ player.vel=0;
+}
+}function draw(){
+const w=canvas.width, h=canvas.height;
+gl.viewport(0,0,w,h);
+gl.clearColor(.1,.2,.15,1);
+gl.clear(gl.COLOR_BUFFER_BIT);
+// Simple fake 3D-ish: draw a horizon, stump, and markers in 2D for now — this is just to get it running. requestAnimationFrame(draw);
+}
+let lastT=0;
+function loop(t){
+const dt=Math.min((t-lastT)/1000,0.03); lastT=t;
+update(dt);
+draw();
+requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+enterBtn.onclick=async ()=>{
+if(navigator.xr) {
+const session=await navigator.xr.requestSession(
+'immersive-vr', {requiredFeatures:[]}
+);
+scene.xr=session;
+alert('Entered VR. If it looks blank, tell me what you see.'); } else { alert('WebXR not available here yet. Try again in the VR browser and tell me what pops up.'); }
+};
+})();
+</script>
+</body>
+</html>
+``` When pasted, commit it, then tell me only this: does it load as a page, or does it fail/show an error?
